@@ -1,0 +1,15 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Sổ chi tiêu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14604a">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<main id="gate"><h1>Sổ chi tiêu</h1><p id="msg">Đăng nhập để xem sổ của bạn.</p><button id="login">Đăng nhập bằng Google</button></main>
+<main id="app" hidden>
+<header><input type="month" id="month" aria-label="Tháng"><button id="logout" class="link">Đăng xuất</button></header>
+<p>Đã tiêu trong tháng</p><h1 id="total"></h1>
+<form id="expense"><input id="amount" placeholder="Số tiền, ví dụ 35k" autocomplete="off" required><select id="cat" aria-label="Mục"></select>
+<input id="note" placeholder="Ghi chú (tuỳ chọn)"><input type="date" id="date" aria-label="Ngày" required><button id="submit">Lưu</button></form>
+<h2>Theo mục</h2><ul id="cats"></ul><button id="addCat" class="link">Thêm mục</button>
+<h2>Các khoản chi</h2><ul id="list"></ul>
+<details><summary>Thu nhập</summary><p id="left"></p><ul id="incomes"></ul><button id="addIncome" class="link">Thêm thu nhập</button></details>
+<details><summary>Mục tiêu để dành</summary><ul id="goals"></ul><button id="addGoal" class="link">Thêm mục tiêu</button></details>
+</main><script type="module" src="js/app.js"></script><script>navigator.serviceWorker?.register('sw.js')</script></body></html>
