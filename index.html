@@ -1,14 +1,21 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Sổ chi tiêu</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14604a">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&display=swap"><link rel="stylesheet" href="style.css"></head><body>
-<main id="gate"><h1>Sổ chi tiêu</h1><p id="msg">Đăng nhập để xem sổ của bạn.</p><button id="login">Đăng nhập bằng Google</button></main>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06184d">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<main id="gate"><h1>Tiền đi đâu,<br>biết ngay.</h1><div class="plastic" aria-hidden="true"><i></i>Sổ chi tiêu</div>
+<p id="msg">Đăng nhập để xem sổ của bạn.</p><button id="login" class="pill white">Đăng nhập bằng Google</button></main>
 <main id="app" hidden>
-<header><input type="month" id="month" aria-label="Tháng"><button id="logout" class="link">Đăng xuất</button></header>
-<p>Còn lại tháng này</p><h1 id="total"></h1><p id="left"></p>
-<form id="expense"><label><input type="radio" name="type" value="expenses" checked> − Chi</label><label><input type="radio" name="type" value="incomes"> + Thu</label><input id="amount" placeholder="Số tiền, ví dụ 35k" autocomplete="off" required><select id="cat" aria-label="Mục"></select>
-<input id="note" placeholder="Ghi chú (tuỳ chọn)"><input type="date" id="date" aria-label="Ngày" required><button id="submit">Lưu</button></form>
-<h2>Theo mục</h2><ul id="cats"></ul><button id="addCat" class="link">Thêm mục</button>
-<h2>Thu chi trong tháng</h2><ul id="list"></ul>
-<details><summary>Mục tiêu để dành</summary><ul id="goals"></ul><button id="addGoal" class="link">Thêm mục tiêu</button></details>
-</main><script type="module" src="js/app.js"></script><script>navigator.serviceWorker?.register('sw.js')</script></body></html>
+<header class="hero"><div class="bar"><input type="month" id="month" aria-label="Tháng"><button id="logout">Đăng xuất</button></div>
+<p>Còn lại tháng này</p><h1 id="total"></h1><p id="left"></p></header>
+<nav><button data-tab="home">Tổng quan</button><button data-tab="history">Lịch sử</button><button id="add" aria-label="Ghi khoản mới">+</button><button data-tab="budget">Ngân sách</button><button data-tab="goal">Mục tiêu</button></nav>
+<section id="home" class="bento"><div class="card"><h2>Chi 6 tháng</h2><div id="chart"></div></div><div class="card"><h2>Chi nhiều nhất</h2><div id="top"></div></div></section>
+<section id="history" class="card"><h2>Thu chi trong tháng</h2><ul id="list"></ul></section>
+<section id="budget" class="card"><h2>Ngân sách theo mục</h2><ul id="cats"></ul><button id="addCat" class="pill">Thêm mục</button></section>
+<section id="goal" class="card"><h2>Mục tiêu để dành</h2><ul id="goals"></ul><button id="addGoal" class="pill">Thêm mục tiêu</button></section>
+</main>
+<dialog id="sheet"><form id="expense"><div class="seg"><label><input type="radio" name="type" value="expenses" checked><span>Chi</span></label><label><input type="radio" name="type" value="incomes"><span>Thu</span></label></div>
+<input id="amount" inputmode="text" placeholder="35k" aria-label="Số tiền" autocomplete="off" required><div id="cat" class="chips"></div>
+<input id="note" placeholder="Ghi chú (tuỳ chọn)"><input type="date" id="date" aria-label="Ngày" required><p id="err" role="alert"></p>
+<button id="submit" class="pill">Lưu</button><button type="button" id="close" class="link">Huỷ</button></form></dialog>
+<dialog id="ask"></dialog>
+<script type="module" src="js/app.js"></script><script>navigator.serviceWorker?.register('sw.js')</script></body></html>
