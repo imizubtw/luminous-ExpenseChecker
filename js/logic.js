@@ -2,8 +2,10 @@ export function parseAmount(text){
   const m=/^(\d+(?:[.,]\d+)*)(k|tr)?$/.exec(String(text).toLowerCase().replace(/\s|đ/g,''));
   if(!m)return null;
   const [,n,u]=m;
-  if(!u&&!/^(\d+|\d{1,3}([.,]\d{3})+)$/.test(n))return null;
-  const v=Math.round(u?Number(n.replace(',','.'))*(u==='k'?1e3:1e6):Number(n.replace(/[.,]/g,'')));
+  const grouped=/^\d{1,3}([.,]\d{3})+$/.test(n);
+  if(!u&&!grouped&&!/^\d+$/.test(n))return null;
+  if(u==='tr'&&grouped)return null; // 1.500tr: không rõ là 1,5tr hay 1500tr
+  const v=Math.round(u&&!grouped?Number(n.replace(',','.'))*(u==='k'?1e3:1e6):Number(n.replace(/[.,]/g,''))*(u?1e3:1));
   return v>0?v:null;
 }
 export const todayLocal=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
