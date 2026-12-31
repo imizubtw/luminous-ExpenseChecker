@@ -18,12 +18,12 @@ const del=(p,id)=>btn('Xoá',()=>confirm('Xoá mục này?')&&remove(p,id));
 const row=(title,right,...actions)=>h('li',{},h('span',{},title),h('b',{},right),h('span',{className:'acts'},...actions));
 
 function render(){
+  if(editing&&!data[type()].some(e=>e.id===editing))reset(); // khoản đang sửa đã bị xoá
   const c=cats(),month=$('month').value||todayLocal(new Date()).slice(0,7);
   const {total,byCategory}=monthSummary(data.expenses,month);
   const sel=$('cat').value;
   $('cat').replaceChildren(...Object.entries(c).map(([v,t])=>h('option',{value:v},t)));
   if(c[sel])$('cat').value=sel;
-  $('total').textContent=vnd(total);
   const limits=Object.fromEntries(data.budgets.map(b=>[b.id,b.limit]));
   $('cats').replaceChildren(...Object.keys(c).sort((a,b)=>(byCategory[b]||0)-(byCategory[a]||0)).map(id=>{
     const spent=byCategory[id]||0,limit=limits[id];
@@ -37,14 +37,14 @@ function render(){
   }));
   const byDate=(a,b)=>b.date.localeCompare(a.date);
   const inMonth=l=>l.filter(x=>x.date.startsWith(month)).sort(byDate);
-  $('list').replaceChildren(...inMonth(data.expenses).map(e=>row(`${e.date.slice(8)}/${e.date.slice(5,7)} ${c[e.category]||'Khác'}${e.note?' · '+e.note:''}`,vnd(e.amount),
-    btn('Sửa',()=>{editing=e.id;$('amount').value=e.amount;$('cat').value=e.category;$('note').value=e.note;$('date').value=e.date;$('submit').textContent='Lưu thay đổi';$('amount').focus();}),del('expenses',e.id))));
+  const income=inMonth(data.incomes), thu=income.reduce((s,x)=>s+x.amount,0);
+  $('total').textContent=vnd(thu-total);
+  $('left').textContent=`Thu ${vnd(thu)} · Chi ${vnd(total)}`;
+  const items=[...data.expenses.map(x=>({...x,type:'expenses'})),...data.incomes.map(x=>({...x,type:'incomes'}))];
+  $('list').replaceChildren(...inMonth(items).map(e=>{const out=e.type==='expenses';
+    return row(`${e.date.slice(8)}/${e.date.slice(5,7)} ${out?c[e.category]||'Khác':'Thu'}${e.note?' · '+e.note:''}`,(out?'−':'+')+vnd(e.amount),
+      btn('Sửa',()=>{editing=e.id;cancel.hidden=false;setType(e.type,true);$('amount').value=e.amount;if(out)$('cat').value=e.category;$('note').value=e.note||'';$('date').value=e.date;$('submit').textContent='Lưu thay đổi';$('amount').focus();}),del(e.type,e.id));}));
   if(!$('list').children.length)$('list').append(h('li',{},'Chưa có khoản nào trong tháng này.'));
-  const income=inMonth(data.incomes);
-  const left=income.reduce((s,x)=>s+x.amount,0)-total;
-  $('incomes').replaceChildren(...income.map(x=>row(x.note||'Thu nhập',vnd(x.amount),
-    btn('Sửa',()=>{const v=askAmount('Số tiền',x.amount);if(v)save('incomes',x.id,{amount:v,note:x.note,date:x.date});}),del('incomes',x.id))));
-  $('left').textContent='Thu trừ chi tháng này: '+vnd(left);
   $('goals').replaceChildren(...data.goals.map(g=>{
     const deps=data.deposits.filter(d=>d.goalId===g.id).sort(byDate);
     const saved=deps.reduce((s,d)=>s+d.amount,0),need=monthlyNeeded(g.target,saved,g.deadline,todayLocal(new Date()));
@@ -64,17 +64,21 @@ function editGoal(g){
   const target=askAmount('Cần bao nhiêu tiền?',g?.target);if(!target)return;
   const deadline=askMatch('Hạn (năm-tháng, ví dụ 2027-12)',g?.deadline,MONTH);if(deadline)save('goals',g?.id,{name,target,deadline});
 }
-const reset=()=>{editing=null;$('expense').reset();$('date').value=todayLocal(new Date());$('submit').textContent='Lưu';};
+const cancel=btn('Huỷ sửa',()=>reset());cancel.hidden=true;cancel.style.gridColumn='1/-1';$('expense').append(cancel);
+const type=()=>document.querySelector('[name=type]:checked').value;
+function setType(v,lock=false){for(const r of document.querySelectorAll('[name=type]')){r.checked=r.value===v;r.disabled=lock;}$('cat').hidden=v==='incomes';}
+for(const r of document.querySelectorAll('[name=type]'))r.onchange=()=>setType(r.value);
+const reset=()=>{const keep=editing?'expenses':type();editing=null;cancel.hidden=true;$('expense').reset();setType(keep);$('date').value=todayLocal(new Date());$('submit').textContent='Lưu';};
 $('expense').onsubmit=ev=>{
   ev.preventDefault();
   if(!$('amount').value)return;
   const amount=parseAmount($('amount').value);
   if(!amount||!DATE.test($('date').value))return alert('Kiểm tra lại số tiền (ví dụ 35k, 1,5tr) và ngày.');
-  save('expenses',editing,{amount,category:$('cat').value,note:$('note').value.trim(),date:$('date').value});
+  const t=type(),note=$('note').value.trim(),date=$('date').value;
+  save(t,editing,t==='expenses'?{amount,category:$('cat').value,note,date}:{amount,note,date});
   reset();
 };
 $('addCat').onclick=()=>{const name=ask('Tên mục mới');if(name)save('categories',null,{name});};
-$('addIncome').onclick=()=>{const amount=askAmount('Số tiền thu');if(!amount)return;const note=ask('Ghi chú (tuỳ chọn)')||'';const date=askMatch('Ngày (năm-tháng-ngày)',todayLocal(new Date()),DATE);if(date)save('incomes',null,{amount,note,date});};
 $('addGoal').onclick=()=>editGoal();
 $('month').onchange=render;
 $('login').onclick=()=>signIn().catch(e=>$('msg').textContent='Chưa đăng nhập được: '+e.code);
