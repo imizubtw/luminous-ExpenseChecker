@@ -11,7 +11,7 @@ const data={expenses:[],categories:[],budgets:[],incomes:[],goals:[],deposits:[]
 let editing=null,unsub=[];
 const cats=()=>({...DEF,...Object.fromEntries(data.categories.map(c=>[c.id,c.name]))});
 const DATE=/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-const ICON={an:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" />',di:'<path d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17" /><circle cx="16" cy="5" r="1" fill="currentColor" /><circle cx="18.5" cy="17.5" r="3.5" /><circle cx="5.5" cy="17.5" r="3.5" />',mua:'<path d="M16 10a4 4 0 0 1-8 0" /><path d="M3.103 6.034h17.794" /><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />',hd:'<path d="M12 17V7" /><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />',giai:'<line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" />',khac:'<circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" />',thu:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />',tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />'}; // Lucide (ISC)
+const ICON={home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',history:'<path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" />',budget:'<path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" /><path d="M21.21 15.89A10 10 0 1 1 8 2.83" />',goal:'<circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" />',an:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" />',di:'<path d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17" /><circle cx="16" cy="5" r="1" fill="currentColor" /><circle cx="18.5" cy="17.5" r="3.5" /><circle cx="5.5" cy="17.5" r="3.5" />',mua:'<path d="M16 10a4 4 0 0 1-8 0" /><path d="M3.103 6.034h17.794" /><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />',hd:'<path d="M12 17V7" /><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />',giai:'<line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" />',khac:'<circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" />',thu:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />',tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />'}; // Lucide (ISC)
 const icon=id=>{const e=document.createElement('span');e.className='ic';e.ariaHidden='true';
   e.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[id]||ICON.tag}</svg>`;return e;};
 // phần nghìn cuối hiện mờ hơn
@@ -36,6 +36,46 @@ function form(title,fields){
 const del=(p,id)=>btn('Xoá',()=>confirm('Xoá mục này?')&&remove(p,id));
 const row=(title,right,...actions)=>h('li',{},actions.length?h('button',{type:'button',className:'rowbtn title'},...[title].flat()):h('span',{className:'title'},...[title].flat()),h('b',{},right),h('span',{className:'acts'},...actions));
 
+let mode='week';
+const spentOn=d=>data.expenses.reduce((t,e)=>t+(e.date===d?e.amount:0),0);
+function overview(month,c,total,byCategory){
+  const [y,m]=month.split('-').map(Number),now=new Date(),cur=month===todayLocal(now).slice(0,7),end=cur?now:new Date(y,m,0);
+  // ngân sách tháng
+  const limit=data.budgets.reduce((t,b)=>t+b.limit,0),used=data.budgets.reduce((t,b)=>t+(byCategory[b.id]||0),0);
+  $('plan').hidden=!limit;
+  if(limit){const st=budgetStatus(used,limit),days=new Date(y,m,0).getDate()-now.getDate();
+    $('plan').replaceChildren(h('h2',{},'Ngân sách tháng'),h('progress',{max:limit,value:Math.min(used,limit),className:st.level,ariaLabel:'Đã dùng ngân sách tháng'}),
+      h('p',{className:'split'},h('span',{},`Đã dùng ${Math.round(used/limit*100)}% của ${vnd(limit)}`),h('b',{},st.remaining<0?'Vượt '+vnd(-st.remaining):'Còn '+vnd(st.remaining))),
+      ...(cur&&st.level!=='ok'?[h('p',{className:'note'},st.level==='over'?'Đã vượt ngân sách, nên hoãn khoản chưa gấp.':`Sắp hết ngân sách mà tháng còn ${days} ngày.`)]:[]));}
+  // biểu đồ
+  const back=(k)=>todayLocal(new Date(end.getFullYear(),end.getMonth(),end.getDate()-k));
+  let cols;
+  if(mode==='week'){
+    const days=[6,5,4,3,2,1,0].map(back),vals=days.map(spentOn),sum=vals.reduce((a,b)=>a+b,0);
+    const prev=[13,12,11,10,9,8,7].reduce((t,k)=>t+spentOn(back(k)),0),diff=prev?Math.round((sum-prev)/prev*100):null;
+    $('sum').replaceChildren(h('div',{},h('b',{},vnd(sum)),h('small',{},'chi trong 7 ngày, TB '+vnd(Math.round(sum/7))+'/ngày')),
+      ...(diff===null?[]:[h('div',{className:diff>0?'out':'in'},h('b',{},`${diff>0?'↑':'↓'} ${Math.abs(diff)}%`),h('small',{},'so với 7 ngày trước'))]));
+    cols=days.map((d,i)=>({label:d.slice(8),up:vals[i],down:0}));
+  }else{
+    const ms=[5,4,3,2,1,0].map(k=>todayLocal(new Date(y,m-1-k,1)).slice(0,7));
+    cols=ms.map(k=>({label:'T'+Number(k.slice(5)),up:monthSummary(data.incomes.map(x=>({...x,category:'thu'})),k).total,down:monthSummary(data.expenses,k).total}));
+    $('sum').replaceChildren(h('small',{},'Cột trên là thu, cột dưới là chi'));
+  }
+  const max=Math.max(1,...cols.flatMap(x=>[x.up,x.down]));
+  const bar=(v,cls)=>h('div',{className:cls},...(v?[h('em',{},short(v)),h('i',{style:`height:${v/max*80}%`})]:[]));
+  $('chart').className=mode;
+  $('chart').replaceChildren(...cols.map(x=>h('figure',{},bar(x.up,'up'),...(mode==='week'?[]:[bar(x.down,'down')]),h('figcaption',{},x.label))));
+  // tiền đi đâu
+  const all=Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);
+  const parts=all.slice(0,4).map(([id,v])=>[c[id]||'Khác',v]);
+  if(all.length>4)parts.push(['Mục khác',all.slice(4).reduce((t,x)=>t+x[1],0)]);
+  const byDay={};for(const e of data.expenses)if(e.date.startsWith(month))byDay[e.date]=(byDay[e.date]||0)+e.amount;
+  const peak=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  $('insight').replaceChildren(h('h2',{},'Tiền đi đâu'),...(!total?[h('p',{},'Bấm + để ghi khoản đầu tiên.')]:[
+    h('p',{},`Ngày chi nhiều nhất là ${dmy(peak[0]).slice(0,5)}: ${vnd(peak[1])}`),
+    h('div',{className:'stack'},...parts.map(([,v],i)=>h('i',{className:'s'+i,style:`flex:${v}`}))),
+    h('dl',{},...parts.flatMap(([n,v],i)=>[h('dt',{},h('i',{className:'s'+i}),n),h('dd',{},vnd(v))]))]));
+}
 function render(){
   if(editing&&!data[type()].some(e=>e.id===editing))reset(); // khoản đang sửa đã bị xoá
   const c=cats(),month=$('month').value||todayLocal(new Date()).slice(0,7);
@@ -43,12 +83,7 @@ function render(){
   const sel=document.querySelector('[name=cat]:checked')?.value;
   const pick=c[sel]?sel:Object.keys(c)[0];
   $('cat').replaceChildren(...Object.entries(c).map(([v,t])=>h('label',{},h('input',{type:'radio',name:'cat',value:v,checked:v===pick}),h('span',{},icon(v),t))));
-  const [y,m]=month.split('-').map(Number);
-  const months=[5,4,3,2,1,0].map(k=>todayLocal(new Date(y,m-1-k,1)).slice(0,7));
-  const sums=months.map(k=>monthSummary(data.expenses,k).total),max=Math.max(1,...sums);
-  $('chart').replaceChildren(...months.map((k,i)=>h('div',{title:vnd(sums[i])},h('em',{},short(sums[i])),h('i',{style:`height:${sums[i]/max*70}%`,hidden:!sums[i]}),'T'+Number(k.slice(5)))));
-  const top=Object.entries(byCategory).sort((a,b)=>b[1]-a[1]).slice(0,4);
-  $('top').replaceChildren(...(top.length?top.map(([id,v])=>h('div',{},icon(id),h('span',{},c[id]||'Khác'),h('b',{},vnd(v)))):[h('p',{},'Bấm + để ghi khoản đầu tiên.')]));
+  overview(month,c,total,byCategory);
   const limits=Object.fromEntries(data.budgets.map(b=>[b.id,b.limit]));
   $('cats').replaceChildren(...Object.keys(c).sort((a,b)=>(byCategory[b]||0)-(byCategory[a]||0)).map(id=>{
     const spent=byCategory[id]||0,limit=limits[id];
@@ -64,12 +99,16 @@ function render(){
   const inMonth=l=>l.filter(x=>x.date.startsWith(month)).sort(byDate);
   const income=inMonth(data.incomes), thu=income.reduce((s,x)=>s+x.amount,0);
   $('total').replaceChildren(...money(thu-total));
-  $('left').textContent=`Thu ${vnd(thu)} · Chi ${vnd(total)}`;
+  $('thu').textContent=vnd(thu);$('chi').textContent=vnd(total);
   const items=[...data.expenses.map(x=>({...x,type:'expenses'})),...data.incomes.map(x=>({...x,type:'incomes'}))];
   $('list').replaceChildren(...inMonth(items).map(e=>{const out=e.type==='expenses';
     return row([icon(out?e.category:'thu'),`${e.date.slice(8)}/${e.date.slice(5,7)} ${out?c[e.category]||'Khác':'Thu'}${e.note?' · '+e.note:''}`],(out?'−':'+')+vnd(e.amount),
       btn('Sửa',()=>{editing=e.id;setType(e.type,true);$('amount').value=e.amount;if(out){const r=document.querySelector(`[name=cat][value="${e.category}"]`);if(r)r.checked=true;}$('note').value=e.note||'';$('date').value=e.date;$('submit').textContent='Lưu thay đổi';$('sheet').showModal();}),del(e.type,e.id));}));
   if(!$('list').children.length)$('list').append(h('li',{},'Chưa có khoản nào trong tháng này.'));
+  const recent=inMonth(items).slice(0,4);
+  $('recent').replaceChildren(...(recent.length?recent.map(e=>{const out=e.type==='expenses';
+    const li=row([icon(out?e.category:'thu'),e.note||(out?c[e.category]||'Khác':'Thu')],(out?'−':'+')+vnd(e.amount));
+    li.children[1].className=out?'':'in';li.append(h('small',{},dmy(e.date)));return li;}):[h('li',{},'Chưa có khoản nào.')]));
   $('goals').replaceChildren(...data.goals.map(g=>{
     const deps=data.deposits.filter(d=>d.goalId===g.id).sort(byDate);
     const saved=deps.reduce((s,d)=>s+d.amount,0),need=monthlyNeeded(g.target,saved,g.deadline,todayLocal(new Date()));
@@ -113,6 +152,10 @@ function show(tab){for(const el of document.querySelectorAll('#app section'))el.
   for(const b of document.querySelectorAll('nav [data-tab]'))b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');}
 for(const b of document.querySelectorAll('nav [data-tab]'))b.onclick=()=>show(b.dataset.tab);
 show('home');
+for(const b of document.querySelectorAll('nav [data-tab]'))b.prepend(icon(b.dataset.tab));
+$('all').onclick=()=>show('history');
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;
+  for(const x of document.querySelectorAll('[data-mode]'))x.setAttribute('aria-pressed',x===b);render();};
 // chạm vào dòng để mở các thao tác (dùng hộp riêng để không đụng hộp nhập)
 function openMenu(li){
   const acts=li?.querySelector(':scope>.acts');if(!acts)return;
