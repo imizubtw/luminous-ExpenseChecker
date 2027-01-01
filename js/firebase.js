@@ -5,7 +5,14 @@ const app=A.initializeApp(firebaseConfig), auth=U.getAuth(app);
 const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
 const col=p=>F.collection(db,'users',auth.currentUser.uid,p);
 export const signIn=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider());
-export const signOutUser=()=>{warned=false;return U.signOut(auth);};
+// đăng xuất thì xoá luôn bản lưu trên máy; chờ đồng bộ trước để không mất khoản ghi lúc mất mạng
+export const signOutUser=async()=>{
+  const synced=await Promise.race([F.waitForPendingWrites(db).then(()=>true),new Promise(r=>setTimeout(r,3000,false))]);
+  if(!synced&&!confirm('Còn khoản chưa đồng bộ, đăng xuất bây giờ sẽ mất. Vẫn đăng xuất?'))return;
+  await U.signOut(auth);await F.terminate(db);
+  await F.clearIndexedDbPersistence(db).catch(()=>alert('Chưa xoá được bản lưu trên máy. Đóng các tab khác của app rồi đăng nhập, đăng xuất lại.'));
+  location.reload();
+};
 export const onUser=cb=>U.onAuthStateChanged(auth,cb);
 let warned=false; // 6 bộ dữ liệu cùng lỗi thì chỉ báo một lần
 export const watch=(p,cb)=>F.onSnapshot(col(p),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>{if(!warned){warned=true;alert('Không đọc được dữ liệu ('+e.code+'). Kiểm tra bạn đã đăng nhập đúng Gmail chưa.');}});
