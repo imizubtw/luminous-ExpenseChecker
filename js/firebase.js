@@ -6,10 +6,16 @@ const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManage
 const col=p=>F.collection(db,'users',auth.currentUser.uid,p);
 export const signIn=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider());
 // đăng xuất thì xoá luôn bản lưu trên máy; chờ đồng bộ trước để không mất khoản ghi lúc mất mạng
+// tab khác phải đóng database thì tab này mới xoá được bản lưu
+const tabs=new BroadcastChannel('so-chi-tieu');tabs.unref?.();
+tabs.onmessage=async()=>{await F.terminate(db);setTimeout(()=>location.reload(),2000);};
+let leaving=false; // chặn bấm Đăng xuất hai lần
 export const signOutUser=async()=>{
+  if(leaving)return;leaving=true;
   const synced=await Promise.race([F.waitForPendingWrites(db).then(()=>true),new Promise(r=>setTimeout(r,3000,false))]);
-  if(!synced&&!confirm('Còn khoản chưa đồng bộ, đăng xuất bây giờ sẽ mất. Vẫn đăng xuất?'))return;
-  await U.signOut(auth);await F.terminate(db);
+  if(!synced&&!confirm('Còn khoản chưa đồng bộ, đăng xuất bây giờ sẽ mất. Vẫn đăng xuất?'))return void(leaving=false);
+  tabs.postMessage('logout');
+  await U.signOut(auth);await F.terminate(db);await new Promise(r=>setTimeout(r,500));
   await F.clearIndexedDbPersistence(db).catch(()=>alert('Chưa xoá được bản lưu trên máy. Đóng các tab khác của app rồi đăng nhập, đăng xuất lại.'));
   location.reload();
 };
