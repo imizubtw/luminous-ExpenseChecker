@@ -91,12 +91,19 @@ function count(to){
 function play(){const a=$('app');a.classList.remove('anim');void a.offsetWidth;a.classList.add('anim');clearTimeout(timer);timer=setTimeout(()=>a.classList.remove('anim'),900);}
 function render(){
   if(editing&&!data[type()].some(e=>e.id===editing))reset(); // khoản đang sửa đã bị xoá
-  const c=cats(),month=$('month').value||todayLocal(new Date()).slice(0,7);
+  const c=cats(),typed=$('month').value,month=/^\d{4}-(0[1-9]|1[0-2])$/.test(typed)?typed:todayLocal(new Date()).slice(0,7);
   const {total,byCategory}=monthSummary(data.expenses,month);
   const sel=document.querySelector('[name=cat]:checked')?.value;
   const pick=c[sel]?sel:Object.keys(c)[0];
   $('cat').replaceChildren(...Object.entries(c).map(([v,t])=>h('label',{},h('input',{type:'radio',name:'cat',value:v,defaultChecked:v===pick}),h('span',{},icon(v),t))));
   overview(month,c,total,byCategory);
+  const byDate=(a,b)=>b.date.localeCompare(a.date);
+  const inMonth=l=>l.filter(x=>x.date.startsWith(month)).sort(byDate);
+  renderBudgets(c,byCategory);
+  renderMoney(c,total,inMonth);
+  renderGoals(byDate);
+}
+function renderBudgets(c,byCategory){
   const limits=Object.fromEntries(data.budgets.map(b=>[b.id,b.limit]));
   $('cats').replaceChildren(...Object.keys(c).sort((a,b)=>(byCategory[b]||0)-(byCategory[a]||0)).map(id=>{
     const spent=byCategory[id]||0,limit=limits[id];
@@ -108,20 +115,22 @@ function render(){
       h('small',{className:s.level},s.level==='over'?'Vượt '+vnd(-s.remaining):(s.level==='warn'?'Sắp hết, còn ':'Còn ')+vnd(s.remaining)));}
     return li;
   }));
-  const byDate=(a,b)=>b.date.localeCompare(a.date);
-  const inMonth=l=>l.filter(x=>x.date.startsWith(month)).sort(byDate);
+}
+function renderMoney(c,total,inMonth){
   const income=inMonth(data.incomes), thu=income.reduce((s,x)=>s+x.amount,0);
   count(thu-total);
   $('thu').textContent=vnd(thu);$('chi').textContent=vnd(total);
   const items=[...data.expenses.map(x=>({...x,type:'expenses'})),...data.incomes.map(x=>({...x,type:'incomes'}))];
   $('list').replaceChildren(...inMonth(items).map(e=>{const out=e.type==='expenses';
     return row([icon(out?e.category:'thu'),`${e.date.slice(8)}/${e.date.slice(5,7)} ${out?c[e.category]||'Khác':'Thu'}${e.note?' · '+e.note:''}`],(out?'−':'+')+vnd(e.amount),
-      btn('Sửa',()=>{editing=e.id;setType(e.type,true);$('amount').value=e.amount;if(out){const r=document.querySelector(`[name=cat][value="${e.category}"]`);if(r)r.checked=true;}$('note').value=e.note||'';$('date').value=e.date;$('submit').textContent='Lưu thay đổi';$('sheet').showModal();}),del(e.type,e.id));}));
+      btn('Sửa',()=>{editing=e.id;$('err').textContent='';setType(e.type,true);$('amount').value=e.amount;if(out){const r=document.querySelector(`[name=cat][value="${e.category}"]`);if(r)r.checked=true;}$('note').value=e.note||'';$('date').value=e.date;$('submit').textContent='Lưu thay đổi';$('sheet').showModal();}),del(e.type,e.id));}));
   if(!$('list').children.length)$('list').append(h('li',{},'Chưa có khoản nào trong tháng này.'));
   const recent=inMonth(items).slice(0,4);
   $('recent').replaceChildren(...(recent.length?recent.map(e=>{const out=e.type==='expenses';
     const li=row([icon(out?e.category:'thu'),e.note||(out?c[e.category]||'Khác':'Thu')],(out?'−':'+')+vnd(e.amount));
     li.children[1].className=out?'':'in';li.append(h('small',{},dmy(e.date)));return li;}):[h('li',{},'Chưa có khoản nào.')]));
+}
+function renderGoals(byDate){
   $('goals').replaceChildren(...data.goals.map(g=>{
     const deps=data.deposits.filter(d=>d.goalId===g.id).sort(byDate);
     const saved=deps.reduce((s,d)=>s+d.amount,0),need=monthlyNeeded(g.target,saved,g.deadline,todayLocal(new Date()));
