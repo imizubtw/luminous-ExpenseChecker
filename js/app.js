@@ -57,7 +57,7 @@ function overview(month,c,total,byCategory){
   if(mode==='week'){
     const days=[6,5,4,3,2,1,0].map(back),vals=days.map(spentOn),sum=vals.reduce((a,b)=>a+b,0);
     const prev=[13,12,11,10,9,8,7].reduce((t,k)=>t+spentOn(back(k)),0),diff=prev?Math.round((sum-prev)/prev*100):null;
-    $('sum').replaceChildren(h('div',{},h('b',{},vnd(sum)),h('small',{},'chi trong 7 ngày, TB '+vnd(Math.round(sum/7))+'/ngày')),
+    $('sum').replaceChildren(h('div',{},h('b',{},vnd(sum)),h('small',{},(cur?'chi trong 7 ngày, TB ':'chi 7 ngày cuối tháng, TB ')+vnd(Math.round(sum/7))+'/ngày')),
       ...(diff===null?[]:[h('div',{className:diff>0?'out':'in'},h('b',{},`${diff>0?'↑':'↓'} ${Math.abs(diff)}%`),h('small',{},'so với 7 ngày trước'))]));
     cols=days.map((d,i)=>({label:d.slice(8),up:vals[i],down:0}));
   }else{
