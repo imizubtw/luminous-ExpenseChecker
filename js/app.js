@@ -46,7 +46,7 @@ function overview(month,c,total,byCategory){
   if(limit){const st=budgetStatus(used,limit),days=new Date(y,m,0).getDate()-now.getDate();
     $('plan').replaceChildren(h('h2',{},'Ngân sách tháng'),h('progress',{max:limit,value:Math.min(used,limit),className:st.level,ariaLabel:'Đã dùng ngân sách tháng'}),
       h('p',{className:'split'},h('span',{},`Đã dùng ${Math.round(used/limit*100)}% của ${vnd(limit)}`),h('b',{},st.remaining<0?'Vượt '+vnd(-st.remaining):'Còn '+vnd(st.remaining))),
-      ...(cur&&st.level!=='ok'?[h('p',{className:'note'},st.level==='over'?'Đã vượt ngân sách, nên hoãn khoản chưa gấp.':`Sắp hết ngân sách mà tháng còn ${days} ngày.`)]:[]));}
+      ...(cur&&st.level!=='ok'?[h('p',{className:'note'},st.level==='over'?'Đã vượt ngân sách, nên hoãn khoản chưa gấp.':days?`Sắp hết ngân sách mà tháng còn ${days} ngày.`:'Sắp hết ngân sách, hôm nay là ngày cuối tháng.')]:[]));}
   // biểu đồ
   const back=(k)=>todayLocal(new Date(end.getFullYear(),end.getMonth(),end.getDate()-k));
   let cols;
@@ -82,7 +82,7 @@ function render(){
   const {total,byCategory}=monthSummary(data.expenses,month);
   const sel=document.querySelector('[name=cat]:checked')?.value;
   const pick=c[sel]?sel:Object.keys(c)[0];
-  $('cat').replaceChildren(...Object.entries(c).map(([v,t])=>h('label',{},h('input',{type:'radio',name:'cat',value:v,checked:v===pick}),h('span',{},icon(v),t))));
+  $('cat').replaceChildren(...Object.entries(c).map(([v,t])=>h('label',{},h('input',{type:'radio',name:'cat',value:v,defaultChecked:v===pick}),h('span',{},icon(v),t))));
   overview(month,c,total,byCategory);
   const limits=Object.fromEntries(data.budgets.map(b=>[b.id,b.limit]));
   $('cats').replaceChildren(...Object.keys(c).sort((a,b)=>(byCategory[b]||0)-(byCategory[a]||0)).map(id=>{
@@ -90,7 +90,7 @@ function render(){
     const li=row([icon(id),c[id]],limit?`${vnd(spent)} / ${vnd(limit)}`:vnd(spent),
       btn('Đổi tên',async()=>{const r=await form('Đổi tên mục',[['name','Tên mục','text',c[id]]]);if(r)save('categories',id,r);}),
       btn(limit?'Sửa hạn mức':'Đặt hạn mức',async()=>{const r=await form('Hạn mức mỗi tháng',[['limit','Số tiền','money',limit||'']]);if(r)save('budgets',id,r);}),
-      ...(limit?[btn('Bỏ hạn mức',()=>remove('budgets',id))]:[]));
+      ...(limit?[btn('Bỏ hạn mức',()=>confirm('Bỏ hạn mức của mục này?')&&remove('budgets',id))]:[]));
     if(limit){const s=budgetStatus(spent,limit);li.append(h('progress',{ariaLabel:'Đã dùng ngân sách '+c[id],max:limit,value:Math.min(spent,limit),className:s.level}),
       h('small',{className:s.level},s.level==='over'?'Vượt '+vnd(-s.remaining):(s.level==='warn'?'Sắp hết, còn ':'Còn ')+vnd(s.remaining)));}
     return li;
@@ -114,7 +114,7 @@ function render(){
     const saved=deps.reduce((s,d)=>s+d.amount,0),need=monthlyNeeded(g.target,saved,g.deadline,todayLocal(new Date()));
     return h('li',{},h('button',{type:'button',className:'rowbtn title'},`${g.name} (hạn ${dmy(g.deadline)})`),h('b',{},`${vnd(saved)} / ${vnd(g.target)}`),
       h('progress',{max:g.target,value:Math.min(saved,g.target),ariaLabel:'Tiến độ '+g.name}),
-      h('small',{},need?`Còn thiếu ${vnd(g.target-saved)}, mỗi tháng cần để ${vnd(need)}`:'Đã đủ'),
+      h('small',{className:need&&g.deadline<todayLocal(new Date()).slice(0,7)?'over':''},need&&g.deadline<todayLocal(new Date()).slice(0,7)?`Quá hạn, còn thiếu ${vnd(g.target-saved)}`:need?`Còn thiếu ${vnd(g.target-saved)}, mỗi tháng cần để ${vnd(need)}`:'Đã đủ'),
       h('span',{className:'acts'},
         btn('Bỏ tiền vào',async()=>{const r=await form('Bỏ tiền vào',[['amount','Số tiền','money']]);if(r)save('deposits',null,{goalId:g.id,...r,date:todayLocal(new Date())});}),
         btn('Sửa',()=>editGoal(g)),
@@ -141,6 +141,7 @@ $('expense').onsubmit=ev=>{
   const t=type(),note=$('note').value.trim(),date=$('date').value;
   save(t,editing,t==='expenses'?{amount,category:document.querySelector('[name=cat]:checked').value,note,date}:{amount,note,date});
   $('sheet').close();reset();
+  $('month').value=date.slice(0,7);render(); // nhảy tới tháng của khoản vừa lưu
 };
 $('addCat').onclick=async()=>{const r=await form('Mục mới',[['name','Tên mục','text']]);if(r)save('categories',null,r);};
 $('addGoal').onclick=()=>editGoal();
