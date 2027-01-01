@@ -76,6 +76,19 @@ function overview(month,c,total,byCategory){
     h('div',{className:'stack'},...parts.map(([,v],i)=>h('i',{className:'s'+i,style:`flex:${v}`}))),
     h('dl',{},...parts.flatMap(([n,v],i)=>[h('dt',{},h('i',{className:'s'+i}),n),h('dd',{},vnd(v))]))]));
 }
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let shown=0,raf,timer;
+// số dư chạy tới giá trị mới
+function count(to){
+  cancelAnimationFrame(raf);
+  const set=v=>{shown=v;$('total').replaceChildren(...money(v));};
+  if(calm()||to===shown)return set(to);
+  const from=shown,t0=performance.now();
+  const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/500));set(Math.round(from+(to-from)*(1-(1-p)**3)));if(p<1)raf=requestAnimationFrame(step);};
+  raf=requestAnimationFrame(step);
+}
+// chỉ chạy hiệu ứng khi mở app, đổi tab, đổi biểu đồ; không chạy lại mỗi lần dữ liệu đổi
+function play(){const a=$('app');a.classList.remove('anim');void a.offsetWidth;a.classList.add('anim');clearTimeout(timer);timer=setTimeout(()=>a.classList.remove('anim'),900);}
 function render(){
   if(editing&&!data[type()].some(e=>e.id===editing))reset(); // khoản đang sửa đã bị xoá
   const c=cats(),month=$('month').value||todayLocal(new Date()).slice(0,7);
@@ -98,7 +111,7 @@ function render(){
   const byDate=(a,b)=>b.date.localeCompare(a.date);
   const inMonth=l=>l.filter(x=>x.date.startsWith(month)).sort(byDate);
   const income=inMonth(data.incomes), thu=income.reduce((s,x)=>s+x.amount,0);
-  $('total').replaceChildren(...money(thu-total));
+  count(thu-total);
   $('thu').textContent=vnd(thu);$('chi').textContent=vnd(total);
   const items=[...data.expenses.map(x=>({...x,type:'expenses'})),...data.incomes.map(x=>({...x,type:'incomes'}))];
   $('list').replaceChildren(...inMonth(items).map(e=>{const out=e.type==='expenses';
@@ -148,7 +161,7 @@ $('addGoal').onclick=()=>editGoal();
 $('add').onclick=()=>{reset();$('sheet').showModal();};
 $('close').onclick=()=>$('sheet').close();
 $('sheet').onclose=()=>{if(editing)reset();};
-function show(tab){for(const el of document.querySelectorAll('#app section'))el.hidden=el.id!==tab;
+function show(tab){play();for(const el of document.querySelectorAll('#app section'))el.hidden=el.id!==tab;
   $('app').dataset.tab=tab;
   for(const b of document.querySelectorAll('nav [data-tab]'))b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');}
 for(const b of document.querySelectorAll('nav [data-tab]'))b.onclick=()=>show(b.dataset.tab);
@@ -156,7 +169,7 @@ show('home');
 for(const b of document.querySelectorAll('nav [data-tab]'))b.prepend(icon(b.dataset.tab));
 $('all').onclick=()=>show('history');
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;
-  for(const x of document.querySelectorAll('[data-mode]'))x.setAttribute('aria-pressed',x===b);render();};
+  for(const x of document.querySelectorAll('[data-mode]'))x.setAttribute('aria-pressed',x===b);play();render();};
 // chạm vào dòng để mở các thao tác (dùng hộp riêng để không đụng hộp nhập)
 function openMenu(li){
   const acts=li?.querySelector(':scope>.acts');if(!acts)return;
@@ -175,6 +188,6 @@ onUser(user=>{
   for(const k in data)data[k]=[];
   $('gate').hidden=!!user;$('app').hidden=!user;
   if(!user)return;
-  $('month').value=todayLocal(new Date()).slice(0,7);reset();
+  $('month').value=todayLocal(new Date()).slice(0,7);reset();play();
   unsub=Object.keys(data).map(k=>watch(k,v=>{data[k]=v;render();}));
 });
