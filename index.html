@@ -14,8 +14,8 @@
 <section id="goal" class="card"><h2>Mục tiêu để dành</h2><ul id="goals"></ul><button id="addGoal" class="pill">Thêm mục tiêu</button></section>
 </main>
 <dialog id="sheet"><form id="expense"><div class="seg"><label><input type="radio" name="type" value="expenses" checked><span>Chi</span></label><label><input type="radio" name="type" value="incomes"><span>Thu</span></label></div>
-<input id="amount" inputmode="text" placeholder="35k" aria-label="Số tiền" autocomplete="off" required><div id="cat" class="chips"></div>
-<input id="note" placeholder="Ghi chú (tuỳ chọn)"><input type="date" id="date" aria-label="Ngày" required><p id="err" role="alert"></p>
+<label>Số tiền<input id="amount" placeholder="35k" autocomplete="off" required></label><div id="cat" class="chips"></div>
+<label>Ghi chú (tuỳ chọn)<input id="note"></label><label>Ngày<input type="date" id="date" required></label><p id="err" role="alert"></p>
 <button id="submit" class="pill">Lưu</button><button type="button" id="close" class="link">Huỷ</button></form></dialog>
-<dialog id="ask"></dialog>
+<dialog id="ask"></dialog><dialog id="menu"></dialog>
 <script type="module" src="js/app.js"></script><script>navigator.serviceWorker?.register('sw.js')</script></body></html>
